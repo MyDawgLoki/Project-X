@@ -1,0 +1,17 @@
+[package]
+name = "project-x-core"
+version = "0.2.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "Project-X-MCP"
+path = "src/launcher.rs"
+
+[profile.release]
+lto = true
+strip = true
+panic = "abort"
+

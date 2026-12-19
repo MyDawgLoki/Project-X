@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <NuGetAudit>true</NuGetAudit>
+    <EnableUnsafeBinaryFormatterSerialization>false</EnableUnsafeBinaryFormatterSerialization>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(WebSDK)' != ''">
+    <Reference Include="Microsoft.Web.WebView2.Core" HintPath="$(WebSDK)\Microsoft.Web.WebView2.Core.dll"/>
+    <Reference Include="Microsoft.Web.WebView2.WinForms" HintPath="$(WebSDK)\Microsoft.Web.WebView2.WinForms.dll"/>
+    <Content Include="$(WebSDK)\runtimes\win-x64\native\WebView2Loader.dll" Link="WebView2Loader.dll" CopyToOutputDirectory="PreserveNewest"/>
+  </ItemGroup>
+  <ItemGroup Condition="'$(WebSDK)' == ''">
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+  </ItemGroup>
+</Project>

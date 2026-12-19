@@ -1,0 +1,45 @@
+Ollama and cloud assistants • Windows preview
+
+Open the browser, start a session, then click Ollama. Click again to close.
+The assistant is a separate .NET 8 Desktop application shared with the Rust host.
+The preview uses command shortcuts and a chat history, with no interactive OS shell.
+
+Ollama
+Start the Ollama app or run ollama serve. While Ollama is selected, the picker
+checks 127.0.0.1:11434 every 10 seconds when idle. Checks pause during a
+request or while the menu is open. Refresh checks immediately. New downloads
+appear without changing the active model. Removal clears its selection.
+When offline, names may appear from local manifests.
+Select a local model and send a prompt. The browser does not install models.
+
+Cloud connections
+Select OpenAI, xAI / Grok or Anthropic / Claude, type the exact model ID and
+paste a provider API key. Cursor takes an existing cloud agent ID and API key.
+It submits a planning run. Review that run in Cursor. The API key remains
+in the running assistant process until changed, provider switch or exit.
+Use test credentials with minimal permissions. The preview is unaudited.
+Plan access and API usage charges depend on the provider.
+Cloud prompts require confirmation and include up to ten preceding messages.
+Clear resets local history only. Stop cancels the client request. A provider
+may continue processing a submitted job. Use provider controls to stop it.
+
+Enter sends. Shift+Enter inserts a line. Up and Down recall prompts.
+/browse https://example.org   Review and approve a hidden private window.
+                              Extracted text and links appear as a draft.
+/page                         Refresh the hidden page draft.
+/folder                       List the first 100 names in a selected folder.
+/open                         Review one selected text file before sending.
+/save                         Save the last response under a new filename.
+/clear                        Clear local chat and close the hidden page.
+/help                         List commands.
+
+Example prompts
+  Open https://example.org and summarize it.
+  Write a four-line project checklist and save it as a Markdown file.
+
+After navigation, add your question to the page draft and press Send.
+Only the separate assistant page is read. The draft contains up to 10,000
+characters and 20 links. Check it for private information before sending.
+No automatic form submission, arbitrary code execution or file replacement.
+The hidden page is a real browser session. It can load third-party resources.
+Use only trusted test pages and synthetic data. No VPN is provided here.

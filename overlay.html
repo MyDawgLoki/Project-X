@@ -1,0 +1,213 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+:root{--accent:#fa1e4e;--second:#ff7a90;--ink:#e9edf2;--grey:#8b93a1;--line:#ffffff14;--panel:#13161b;--cell:#191d23}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--panel);color:var(--ink);font:13px "Segoe UI",sans-serif;user-select:none}
+html{overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff26 transparent}
+#card{position:absolute;left:0;top:0;width:max-content;padding:14px 16px 16px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 9%,transparent),transparent 45%),var(--panel)}
+header{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+header h1{font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:520px}
+header h1:before{content:'';display:inline-block;width:3px;height:14px;background:var(--accent);margin-right:9px;vertical-align:-2px;box-shadow:0 0 8px var(--accent)}
+button{font:inherit;color:var(--ink);background:#1d2128;border:1px solid #ffffff1a;border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--accent);color:#0b0b0f;border-color:transparent;font-weight:600}
+button.primary:hover:not(:disabled){filter:brightness(1.12);color:#0b0b0f}
+#close{padding:2px 8px;background:transparent;border-color:transparent;font-size:15px;color:var(--grey)}
+.gauges{display:grid;grid-template-columns:repeat(3,174px);gap:10px}
+.gauge{background:var(--cell);border:1px solid var(--line);border-radius:10px;padding:10px 12px 10px}
+.gauge.on{border-color:color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 14%,transparent)}
+.gauge.over .read b{color:var(--accent)}
+.gtop{display:flex;align-items:center;justify-content:space-between;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey)}
+.dial{position:relative;width:132px;height:112px;margin:6px auto 0}
+.dial svg{width:132px;height:132px;position:absolute;top:0;left:0;overflow:visible}
+.dial path{fill:none;stroke-width:9;stroke-linecap:round}
+.dial .track{stroke:#ffffff14}
+.dial .fill{stroke:var(--accent);filter:drop-shadow(0 0 4px var(--accent));transition:stroke-dasharray .45s}
+.dial .cap{stroke:var(--second);stroke-width:3;stroke-linecap:round}
+.read{position:absolute;left:0;right:0;top:38px;text-align:center}
+.read b{display:block;font-size:25px;font-weight:600;line-height:1.1}
+.read small{color:var(--grey);font-size:11px}
+.capline{text-align:center;font-size:12px;margin:0 0 4px;min-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0}
+input:disabled{opacity:.45}
+.minmax{display:flex;justify-content:space-between;color:var(--grey);font-size:10px}
+input[role=switch]{appearance:none;width:34px;height:18px;border-radius:9px;background:#ffffff26;position:relative;cursor:pointer;margin:0;border:0}
+input[role=switch]:before{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#e8eeeb;transition:transform .15s}
+input[role=switch]:checked{background:var(--accent)}
+input[role=switch]:checked:before{transform:translateX(16px);background:#0b0b0f}
+.cleaner{display:flex;align-items:center;gap:12px;margin-top:10px;background:var(--cell);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.cleaner .grow{flex:1;min-width:0}
+.cleaner small{display:block;color:var(--grey);white-space:normal;max-width:400px}
+.note{color:var(--grey);font-size:11px;margin:10px 0 0;max-width:542px;line-height:1.5;white-space:normal}
+#player{width:292px}
+#transport{display:flex;gap:6px;margin:2px 0 10px}
+#transport button{flex:1;padding:8px 0;display:grid;place-content:center}
+#transport button svg{width:16px;height:16px;fill:currentColor}
+#transport [data-op=play]{background:var(--accent);color:#0b0b0f;border-color:transparent}
+select{width:100%;font:inherit;color:var(--ink);background:#1d2128;border:1px solid #ffffff1a;border-radius:6px;padding:6px}
+#launch{margin-top:8px;width:100%}
+#player .note{max-width:292px}
+.cal{display:grid;grid-template-columns:repeat(3,178px);gap:10px}
+.game{background:var(--cell);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.game:hover{border-color:color-mix(in srgb,var(--accent) 60%,transparent)}
+.cover{height:92px;position:relative;display:grid;place-content:center;font-size:30px;font-weight:700;letter-spacing:.05em;color:#ffffffe0;text-shadow:0 2px 10px #0008}
+.badge{position:absolute;left:8px;top:8px;background:#0b0b0fd0;border:1px solid var(--accent);border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--ink)}
+.meta{padding:8px 10px 10px}
+.meta b{display:block;font-size:13px;line-height:1.3}
+.meta small{color:var(--grey);font-size:11px}
+.off{max-width:340px}
+</style></head><body><div id="card"></div><script>
+'use strict';
+/*HINTS*/
+window.onerror=(m,s,l)=>{window.uiError=m+' at '+l};
+const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)];
+const send=(cmd,d={})=>window.chrome.webview.postMessage({cmd,...d});
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let panel='',perf=null,player=null,calendar=null,dragging=null;
+const icons={prev:'M5 5v14M19 5 8 12l11 7z',next:'M19 5v14M5 5l11 7-11 7z',play:'M6 4v16l14-8z',pause:'M5 4h5v16H5zM14 4h5v16h-5z'};
+const svg=n=>'<svg viewBox="0 0 24 24"><path d="'+icons[n]+'"/></svg>';
+// 270 degree arc gauge around (66,66), radius 52, from bottom left over the top to bottom right.
+const ARC='M29.2 102.8A52 52 0 1 1 102.8 102.8';
+function fit(){const c=$('card');send('fit',{w:Math.ceil(c.scrollWidth),h:Math.ceil(c.scrollHeight)})}
+new ResizeObserver(fit).observe($('card'));
+const head=(title,extra='')=>'<header><h1 id="title">'+esc(title)+'</h1>'+extra+'<button id="close" data-a="close" title="Close (Esc)" aria-label="Close">✕</button></header>';
+const fmtMb=mb=>mb>=1024?[(mb/1024).toFixed(mb>=10240?1:2),'GB']:[String(Math.round(mb)),'MB'];
+const fmtK=k=>k>=1024?[(k/1024).toFixed(k>=10240?0:1),'MB/s']:[String(k),'KB/s'];
+const netK=pos=>Math.max(256,Math.min(51200,Math.round(256*Math.pow(200,pos/100)/16)*16));
+const netPos=k=>Math.round(Math.log(Math.max(256,k)/256)/Math.log(200)*100);
+function gaugeShell(id,label,flag,key,min,max,step,lo,hi){
+ return '<div class="gauge" id="g'+id+'"'+hintAttr('o:'+id)+'><div class="gtop"><span>'+label+'</span><input type="checkbox" role="switch" id="'+flag+'" data-flag="'+flag+'" aria-label="'+label+'"></div>'+
+  '<div class="dial"><svg viewBox="0 0 132 132" aria-hidden="true"><path class="track" d="'+ARC+'" pathLength="100"/><path class="fill" id="f'+id+'" d="'+ARC+'" pathLength="100" stroke-dasharray="0 100"/><line class="cap" id="c'+id+'" x1="0" y1="0" x2="0" y2="0" visibility="hidden"/></svg>'+
+  '<div class="read"><b id="v'+id+'">…</b><small id="u'+id+'"></small></div></div><div class="capline" id="t'+id+'"></div>'+
+  '<input type="range" id="'+key+'" data-key="'+key+'" min="'+min+'" max="'+max+'" step="'+step+'" aria-label="'+label+' cap"><div class="minmax"><span>'+lo+'</span><span>'+hi+'</span></div></div>';
+}
+function renderPerf(){
+ $('card').innerHTML=head('Performance')+'<div class="gauges">'+
+  gaugeShell('ram','RAM limiter','limitRam','ramTarget',512,16384,256,'512 MB','16 GB')+
+  gaugeShell('cpu','CPU limiter','limitCpu','cpuCap',10,100,5,'10%','100%')+
+  gaugeShell('net','Network limiter','limitNet','netPos',0,100,1,'256 KB/s','50 MB/s')+
+  '</div><div class="cleaner"><div class="grow"><b>RAM Cleaner</b><small id="cleanText">Sleeps inactive background tabs and trims WebView2 memory.</small></div><button class="primary" id="clean" data-a="clean">Clean RAM</button></div><p class="note" id="perfNote"></p>';
+}
+function dash(id,frac){const f=$(id);if(f)f.setAttribute('stroke-dasharray',(Math.max(0,Math.min(1,frac||0))*100).toFixed(1)+' 100')}
+function capAt(id,frac){
+ const l=$(id);if(!l)return;
+ if(frac==null){l.setAttribute('visibility','hidden');return}
+ const a=(135+270*Math.max(0,Math.min(1,frac)))*Math.PI/180;
+ for(const [k,v] of Object.entries({x1:66+42*Math.cos(a),y1:66+42*Math.sin(a),x2:66+60*Math.cos(a),y2:66+60*Math.sin(a)}))l.setAttribute(k,v.toFixed(1));
+ l.setAttribute('visibility','visible');
+}
+function setSwitch(id,on,disabled){const s=$(id);if(!s)return;if(document.activeElement!==s)s.checked=!!on;s.disabled=!!disabled}
+function setRange(id,v,disabled){const r=$(id);if(!r)return;if(r!==dragging)r.value=v;r.disabled=!!disabled}
+const cpuModes={job:'Windows Job Object hard cap',priority:'Fallback: lower priority',waiting:'Applies as web processes start',unavailable:'Unavailable on this system'};
+function capText(key,v){
+ if(key==='ramTarget')return 'Cap '+fmtMb(v).join(' ');
+ if(key==='cpuCap')return 'Cap '+v+'%';
+ return 'Cap '+fmtK(netK(v)).join(' ');
+}
+function updatePerf(){
+ const p=perf;if(!p||!$('gram'))return;
+ const ro=!!p.privateTab;
+ const [rv,ru]=fmtMb(p.ramMb||0);
+ $('vram').textContent=p.ramMb?rv:'…';$('uram').textContent=ru+' in use';
+ dash('fram',(p.ramMb||0)/Math.max(1,p.ramTarget));capAt('cram',null);
+ $('gram').classList.toggle('on',!!p.ramOn);$('gram').classList.toggle('over',!!p.ramOn&&p.ramMb>p.ramTarget);
+ setSwitch('limitRam',p.ramOn,ro);setRange('ramTarget',Math.max(512,Math.min(16384,p.ramTarget)),ro);
+ if(dragging?.id!=='ramTarget')$('tram').textContent=capText('ramTarget',p.ramTarget)+(p.ramOn?'':' · off');
+ $('vcpu').textContent=String(p.cpu??0);$('ucpu').textContent='% CPU';
+ dash('fcpu',(p.cpu||0)/100);capAt('ccpu',p.cpuOn?p.cpuCap/100:null);
+ $('gcpu').classList.toggle('on',!!p.cpuOn);$('gcpu').classList.toggle('over',!!p.cpuOn&&p.cpu>=p.cpuCap);
+ setSwitch('limitCpu',p.cpuOn,ro);setRange('cpuCap',p.cpuCap,ro);
+ if(dragging?.id!=='cpuCap')$('tcpu').textContent=capText('cpuCap',p.cpuCap)+(p.cpuOn?'':' · off');
+ $('gcpu').title=p.cpuOn?(cpuModes[p.cpuMode]||''):'CPU limiter off';
+ const [nv,nu]=fmtK(p.netKbps);
+ $('vnet').textContent=p.netOn?nv:'∞';$('unet').textContent=p.netOn?nu:'unlimited';
+ dash('fnet',p.netOn?netPos(p.netKbps)/100:1);capAt('cnet',null);
+ $('gnet').classList.toggle('on',!!p.netOn);
+ setSwitch('limitNet',p.netOn,ro);setRange('netPos',netPos(p.netKbps),ro);
+ if(dragging?.id!=='netPos')$('tnet').textContent=p.netOn?'Throttling '+p.netTabs+' tab'+(p.netTabs===1?'':'s'):capText('netPos',netPos(p.netKbps))+' · off';
+ $('cleanText').textContent=(p.cleaned||'Sleeps inactive background tabs and trims WebView2 memory.')+' · '+p.tabs+' tab'+(p.tabs===1?'':'s')+', '+p.sleeping+' asleep';
+ $('perfNote').textContent=ro?'Open a regular tab to change limiter settings.':
+  'RAM: above the cap, the oldest inactive tabs sleep and memory is trimmed. CPU: '+(p.cpuOn?(cpuModes[p.cpuMode]||'applying')+' on web content processes':'caps web content processes with a Windows Job Object')+'. Network: DevTools throttling on every tab.';
+}
+function renderPlayer(){
+ $('card').innerHTML=head(player?.name||'Media player')+'<div id="player"><div id="transport">'+
+  [['prev','Previous track'],['rewind','Rewind 5 seconds'],['play','Play'],['advance','Forward 5 seconds'],['next','Next track']].map(([k,v])=>
+   '<button data-a="transport" data-op="'+k+'" title="'+v+'" aria-label="'+v+'">'+(k==='rewind'?'−5s':k==='advance'?'+5s':svg(k))+'</button>').join('')+
+  '</div><select id="source" aria-label="Playback tab"></select><p class="note">Start playback in the selected tab. Track controls depend on the site.</p><button id="launch" class="primary" data-a="launch" hidden>Open app</button></div>';
+}
+function playIcon(playing){
+ const b=document.querySelector('#transport [data-op=play]');if(!b)return;
+ const label=playing?'Pause':'Play';
+ if(b.title===label)return;
+ b.title=label;b.setAttribute('aria-label',label);b.innerHTML=svg(playing?'pause':'play');
+}
+function updatePlayer(){
+ const p=player;if(!p||!$('player'))return;
+ $('title').textContent=p.name||'Media player';
+ const pick=$('source');
+ const html=p.tabs.map(t=>'<option value="'+t.id+'">'+esc(t.title)+'</option>').join('')||'<option value="">No open media tabs</option>';
+ if(pick.innerHTML!==html)pick.innerHTML=html;
+ if(document.activeElement!==pick)pick.value=p.selected?String(p.selected):'';
+ for(const b of all('#transport button'))b.disabled=!p.selected;
+ playIcon(!!p.playing);
+ $('launch').hidden=!p.launch;
+}
+const months=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function dateBadge(d){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?months[Number(m[2])-1]+' '+m[3]:esc(d||'TBA')}
+function hue(t){return Array.from(t).reduce((n,c)=>(n*31+c.charCodeAt(0))%360,7)}
+function initials(t){return t.replace(/[^A-Za-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!/^(the|of|and|a)$/i.test(w)).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'?'}
+function renderCalendar(){
+ const c=calendar;
+ const extra='<button data-a="calRefresh" title="Refresh">Refresh</button>';
+ if(!c){$('card').innerHTML=head('Release Calendar',extra)+'<p class="note off">Loading upcoming releases…</p>';return}
+ if(c.state==='off'){$('card').innerHTML=head('Release Calendar')+'<p class="note off" id="calOff">The Release Calendar is off in private tabs, Lockdown, Hardened and Tor windows.</p>';return}
+ $('card').innerHTML=head('Release Calendar',extra)+'<div class="cal">'+c.items.map(g=>{const h=hue(g.title);
+  return '<div class="game" title="'+esc(g.title)+'"><div class="cover" style="background:linear-gradient(135deg,hsl('+h+' 70% 40%),hsl('+((h+50)%360)+' 75% 18%))">'+esc(initials(g.title))+'<span class="badge">'+dateBadge(g.date)+'</span></div><div class="meta"><b>'+esc(g.title)+'</b><small>'+esc(g.platform)+'</small></div></div>'}).join('')+
+  '</div><p class="note">'+esc(c.source)+' · Release dates can change.</p>';
+}
+function render(){
+ if(panel==='perf'){renderPerf();updatePerf()}
+ else if(panel==='player'){renderPlayer();updatePlayer()}
+ else if(panel==='calendar')renderCalendar();
+ else $('card').innerHTML='';
+ fit();
+}
+function theme(t){if(!t)return;const r=document.documentElement.style;if(/^#[0-9a-f]{6}$/i.test(t.accent))r.setProperty('--accent',t.accent);if(/^#[0-9a-f]{6}$/i.test(t.second))r.setProperty('--second',t.second)}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+ const a=b.dataset.a;
+ if(a==='close')send('close');
+ else if(a==='clean'){b.disabled=true;b.textContent='Cleaning…';send('perf',{op:'clean'})}
+ else if(a==='transport')send('transport',{id:Number($('source').value),op:b.dataset.op});
+ else if(a==='launch')send('launch');
+ else if(a==='calRefresh')send('calendar',{op:'refresh'});
+});
+document.addEventListener('input',e=>{
+ const r=e.target;if(r.type!=='range')return;
+ dragging=r;const t={ramTarget:'tram',cpuCap:'tcpu',netPos:'tnet'}[r.dataset.key];
+ if(t)$(t).textContent=capText(r.dataset.key,Number(r.value));
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.flag){send('perf',{op:'set',key:t.dataset.flag,value:t.checked});return}
+ if(t.type==='range'){
+  dragging=null;const key=t.dataset.key,v=Number(t.value);
+  send('perf',{op:'set',key:key==='netPos'?'netKbps':key,value:key==='netPos'?netK(v):v});return
+ }
+ if(t.id==='source')send('source',{id:Number(t.value)});
+});
+document.addEventListener('pointerup',()=>{setTimeout(()=>{dragging=null},0)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();send('close')}});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+window.chrome.webview.addEventListener('message',e=>{
+ const m=e.data;
+ switch(m.kind){
+ case 'open':theme(m.theme);panel=m.panel;render();break;
+ case 'close':panel='';break;
+ case 'perf':perf=m;if(panel==='perf'){if(!$('gram'))render();updatePerf();const c=$('clean');if(c&&c.disabled){c.disabled=false;c.textContent='Clean RAM'}}break;
+ case 'player':player=m;if(panel==='player'){if(!$('player'))render();updatePlayer()}break;
+ case 'calendar':calendar=m;if(panel==='calendar'){renderCalendar();fit()}break;
+ }
+});
+send('ready');
+</script></body></html>

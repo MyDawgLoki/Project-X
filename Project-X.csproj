@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <NuGetAudit>true</NuGetAudit>
+    <EnableUnsafeBinaryFormatterSerialization>false</EnableUnsafeBinaryFormatterSerialization>
+    <AssemblyName>Project-X</AssemblyName>
+    <DefineConstants>$(DefineConstants);RUST</DefineConstants>
+    <Version>1.0.3</Version>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Project-X-*/**;target/**;Assistant/bin/**;Assistant/obj/**</DefaultItemExcludes>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>project.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Setup/**/*.cs;Assistant/**/*.cs;speech/**/*.cs;target/**/*.cs" />
+    <Compile Include="Setup/DefaultBrowser.cs" />
+    <!-- The AI Sidebar reuses the Assistant's provider list, endpoints and request formats. -->
+    <Compile Include="Assistant/Models.cs" />
+    <Content Include="target/release/Project-X-MCP.exe" Link="Project-X-MCP.exe" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="mcp.js" LogicalName="mcp.js"/>
+    <EmbeddedResource Include="youtube.js" LogicalName="youtube.js"/>
+    <EmbeddedResource Include="media-ads.js" LogicalName="media-ads.js"/>
+    <EmbeddedResource Include="transcript.js" LogicalName="transcript.js"/>
+    <EmbeddedResource Include="sidebar.js" LogicalName="sidebar.js"/>
+    <EmbeddedResource Include="hints.js" LogicalName="hints.js"/>
+    <EmbeddedResource Include="features.js" LogicalName="features.js"/>
+    <EmbeddedResource Include="shell.html" LogicalName="shell.html"/>
+    <EmbeddedResource Include="overlay.html" LogicalName="overlay.html"/>
+    <EmbeddedResource Include="project.ico" LogicalName="project.ico"/>
+    <Content Include="target/release/project_x_core.dll" Link="project_x_core.dll" CopyToOutputDirectory="PreserveNewest"/>
+    <Content Include="libsodium.dll" CopyToOutputDirectory="PreserveNewest"/>
+    <Content Include="Transcript.exe" CopyToOutputDirectory="PreserveNewest" Condition="Exists('Transcript.exe')" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(WebSDK)' != ''">
+    <Reference Include="Microsoft.Web.WebView2.Core" HintPath="$(WebSDK)\Microsoft.Web.WebView2.Core.dll"/>
+    <Reference Include="Microsoft.Web.WebView2.WinForms" HintPath="$(WebSDK)\Microsoft.Web.WebView2.WinForms.dll"/>
+    <Content Include="$(WebSDK)\runtimes\win-x64\native\WebView2Loader.dll" Link="WebView2Loader.dll" CopyToOutputDirectory="PreserveNewest"/>
+  </ItemGroup>
+  <ItemGroup Condition="'$(WebSDK)' == ''">
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+  </ItemGroup>
+</Project>

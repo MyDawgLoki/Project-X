@@ -1,0 +1,11 @@
+bin/
+obj/
+target/
+Project-X/
+backup-pre-wave9*/
+Extensions/
+*.log
+.env
+.env.*
+*.user
+*.pdb
